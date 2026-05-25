@@ -1,0 +1,23 @@
+{
+  "name": "@workspace/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Solidity contracts for MemeForge. Compiles bytecode used by the frontend and provides Hardhat tooling for manual deploys.",
+  "scripts": {
+    "compile": "node scripts/compile-standalone.cjs",
+    "hardhat:compile": "hardhat compile",
+    "deploy:bscTestnet": "hardhat run scripts/deploy.ts --network bscTestnet",
+    "deploy:bsc": "hardhat run scripts/deploy.ts --network bsc",
+    "deploy:sepolia": "hardhat run scripts/deploy.ts --network sepolia",
+    "deploy:polygon": "hardhat run scripts/deploy.ts --network polygon"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.4.0"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "dotenv": "^16.4.7",
+    "hardhat": "^2.22.0",
+    "solc": "0.8.24"
+  }
+}
