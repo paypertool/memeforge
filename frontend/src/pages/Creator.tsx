@@ -5,12 +5,11 @@ import {
   useChainId,
   useDeployContract,
   usePublicClient,
-  useSwitchChain,
   useWalletClient,
 } from "wagmi";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { parseUnits, type Hash } from "viem";
-import { AlertCircle, Loader2, Rocket, ShieldAlert } from "lucide-react";
+import { Loader2, Rocket, ShieldAlert } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { PreviewCard } from "@/components/PreviewCard";
@@ -20,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { MEME_TOKEN_ABI, MEME_TOKEN_BYTECODE } from "@/contracts/MemeToken";
-import { DEFAULT_CHAIN_ID, getExplorer } from "@/lib/wagmi";
+import { getExplorer } from "@/lib/wagmi";
 
 type Step = "idle" | "signing" | "broadcasting" | "confirming" | "done" | "error";
 
@@ -40,7 +39,6 @@ const STEP_PROGRESS: Record<Step, number> = {
 export default function Creator() {
   const { isConnected, address } = useAccount();
   const chainId = useChainId();
-  const { switchChain, isPending: isSwitching } = useSwitchChain();
   const { data: walletClient } = useWalletClient();
   const publicClient = usePublicClient();
   const { deployContractAsync } = useDeployContract();
@@ -104,7 +102,6 @@ export default function Creator() {
       toast({ title: "Transaction sent", description: "Waiting for the network to include it…" });
 
       const receiptPromise = publicClient.waitForTransactionReceipt({ hash });
-      // Let the "broadcasting" state render for a beat before flipping to "confirming".
       await new Promise((r) => setTimeout(r, 600));
       setStep("confirming");
       const receipt = await receiptPromise;
@@ -143,8 +140,6 @@ export default function Creator() {
     const t = setTimeout(() => setStep("idle"), 6000);
     return () => clearTimeout(t);
   }, [step]);
-
-  const wrongDefault = isConnected && chainId !== DEFAULT_CHAIN_ID;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -185,30 +180,6 @@ export default function Creator() {
                     </div>
                   </div>
                   <ConnectButton chainStatus="none" showBalance={false} />
-                </div>
-              )}
-
-              {wrongDefault && (
-                <div className="glass rounded-2xl p-5 flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-amber-500/15 grid place-items-center border border-amber-500/30">
-                      <AlertCircle className="w-5 h-5 text-amber-300" />
-                    </div>
-                    <div>
-                      <div className="font-medium">Switch to BNB Smart Chain Testnet?</div>
-                      <div className="text-sm text-muted-foreground">
-                        Best for first launches — testnet BNB is free and gas is negligible.
-                      </div>
-                    </div>
-                  </div>
-                  <Button
-                    variant="outline"
-                    className="glass"
-                    disabled={isSwitching}
-                    onClick={() => switchChain({ chainId: DEFAULT_CHAIN_ID })}
-                  >
-                    {isSwitching ? "Switching…" : "Switch network"}
-                  </Button>
                 </div>
               )}
 
